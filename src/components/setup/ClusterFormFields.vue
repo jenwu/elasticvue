@@ -123,6 +123,66 @@
         {{ t('shared.ssl_hint.help') }}
       </a>
     </div>
+
+    <v-col cols="12" sm="6">
+      <v-menu
+        v-model="colorPickerMenu"
+        :close-on-content-click="false"
+        location="bottom"
+      >
+        <template v-slot:activator="{ props }">
+          <v-text-field
+            v-model="cluster.customColor"
+            :label="$t('cluster.form.custom_color')"
+            :rules="colorRules"
+            variant="outlined"
+            density="comfortable"
+            readonly
+            v-bind="props"
+            :prepend-inner-icon="mdi-palette"
+            :hint="$t('cluster.form.custom_color_hint')"
+            persistent-hint
+          >
+            <template v-slot:append-inner>
+              <div
+                class="color-preview"
+                :style="{ backgroundColor: cluster.customColor || '#1976d2' }"
+              />
+            </template>
+          </v-text-field>
+        </template>
+
+        <v-card>
+          <v-card-text>
+            <v-color-picker
+              v-model="cluster.customColor"
+              mode="hex"
+              :swatches="colorSwatches"
+              show-swatches
+              hide-canvas
+              hide-sliders
+              hide-inputs
+            />
+          </v-card-text>
+          <v-card-actions>
+            <v-spacer />
+            <v-btn
+              variant="text"
+              @click="resetColor"
+            >
+              {{ $t('common.reset') }}
+            </v-btn>
+            <v-btn
+              variant="text"
+              color="primary"
+              @click="colorPickerMenu = false"
+            >
+              {{ $t('common.done') }}
+            </v-btn>
+          </v-card-actions>
+        </v-card>
+      </v-menu>
+    </v-col>
   </div>
 </template>
 
@@ -166,4 +226,32 @@ const ssl = computed(() => /^https/.test(cluster.value.uri))
 
 const emit = defineEmits(['update:modelValue', 'update:formValid'])
 watch(cluster, (value) => emit('update:modelValue', value))
+
+const colorPickerMenu = ref(false)
+const colorSwatches = [
+  ['#1976d2', '#2196f3', '#03dac6', '#4caf50'],
+  ['#ff9800', '#ff5722', '#f44336', '#e91e63'],
+  ['#9c27b0', '#673ab7', '#3f51b5', '#009688'],
+  ['#795548', '#607d8b', '#424242', '#000000']
+]
+
+const colorRules = computed(() => {
+  return [
+    v => !v || /^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/.test(v) || t('cluster.form.invalid_color_format')
+  ]
+})
+
+const resetColor = () => {
+  cluster.value.customColor = '#1976d2'
+}
 </script>
+
+<style scoped>
+.color-preview {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  cursor: pointer;
+}
+</style>
